@@ -7,7 +7,7 @@
 # 96 wells). Also flags doublets (two wells in one droplet).
 #
 # Cleaned-up, documented version of "Multi_seq_barcodes_288bc_2.txt"
-# (bloodRxiv / Blood-seq). The calling rules are unchanged, so the calls are
+# (bloodRxiv). The calling rules are unchanged, so the calls are
 # identical to the original script (checked on library 1608_C4).
 #
 # -----------------------------------------------------------------------------

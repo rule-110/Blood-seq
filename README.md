@@ -1,4 +1,4 @@
-# Bloodseq: whole-blood snRNA-seq and the Pace of Aging
+# bloodRxiv: whole-blood snRNA-seq and the Pace of Aging
 
 Analysis code for single-nucleus RNA-seq of whole blood from ~800 Dunedin Study
 participants, all sampled at **age 26**. The main question is whether blood transcriptomes
@@ -59,8 +59,8 @@ clocks all do no better than plain pseudobulk.
 ## Setup
 
 ```bash
-git clone <this repo> && cd bloodseq-pace-of-aging
-conda env create -f environment.yml && conda activate bloodseq   # or: python -m venv .venv && pip install -r requirements.txt
+git clone https://github.com/rule-110/bloodRxiv.git && cd bloodRxiv
+conda env create -f environment.yml && conda activate bloodRxiv   # or: python -m venv .venv && pip install -r requirements.txt
 # The code uses absolute paths from the original workstation. Rewrite them once:
 tools/set_paths.sh /path/to/data_root /path/to/BroadInst_DunedinPheno_20240829.txt
 ```

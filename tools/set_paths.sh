@@ -7,7 +7,7 @@
 #   /home/nlapique/Downloads/BroadInst_DunedinPheno_20240829.txt = phenotype table
 #
 # Usage:  tools/set_paths.sh DATA_ROOT PHENO_TXT
-#   e.g.  tools/set_paths.sh /data/bloodseq /data/pheno/BroadInst_DunedinPheno_20240829.txt
+#   e.g.  tools/set_paths.sh /data/bloodRxiv /data/pheno/BroadInst_DunedinPheno_20240829.txt
 # Run from anywhere; edits files in place (commit or stash first so you can diff/revert).
 set -euo pipefail
 [[ $# -eq 2 ]] || { sed -n 2,13p "$0"; exit 1; }
