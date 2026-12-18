@@ -24,6 +24,7 @@ genotype-based demultiplexing (Vireo). That step is not in this folder yet.
 | `filter_fastq/filter_fastq_exactmatch.cpp` | Same, exact matches only (used when the distance is 0) |
 | `filter_fastq/filter_fastq.py` | Python port of the two above; same output, also reads/writes `.gz` |
 | `filter_fastq/run_filter.sh` | Compiles the C++ filter if needed and runs it with the paper's settings |
+| `barcodes/bloodRxiv_oligos.csv` | All oligos to order (full sequences, modifications, well of each barcode) |
 | `barcodes/tag_list_OL478_OL765.csv` | The 288 MULTI-seq barcode sequences (`sequence,name`), for CITE-seq-Count |
 | `barcodes/well_combinations_NL9_1_1009.csv` | The 3 barcodes in each well: row 1 = A1, row 2 = A2 … row 96 = H12 |
 | `select_cell_barcodes.R` | Optional: makes the cell barcode list of step 1 from a UMI cut-off |
@@ -31,6 +32,25 @@ genotype-based demultiplexing (Vireo). That step is not in this folder yet.
 
 Well *n* carries barcodes *n*, *n* + 96 and *n* + 192 of the tag list (A1 = OL478, OL574,
 OL670; H12 = OL573, OL669, OL765).
+
+## Ordering the oligos
+
+`barcodes/bloodRxiv_oligos.csv` lists every oligo of the protocol, 5'→3', with a short
+name (`bRx-…`) and the Macosko-lab oligo ID (`OL…`):
+
+| Name | Oligo | Use |
+|---|---|---|
+| `bRx-ANC` | 5' cholesterol-TEG anchor (OL277) | Labelling, mixed 1:1 with the barcodes |
+| `bRx-COANC` | 3' TEG-cholesterol co-anchor (OL278) | Labelling, added after the anchor/barcode mix |
+| `bRx-BC001` … `bRx-BC288` | Sample barcodes OL478–OL765: `CCTTGGCACCCGAGAATTCCA` + 12-nt barcode + A30 | Labelling; the `well` column gives the well each one goes to |
+| `bRx-cDNA-ADD` | MULTI-seq additive primer (OL290) | cDNA amplification |
+| `bRx-RPI-D703` … `bRx-RPI-D712` | TruSeq RPI index primers with the MULTI-seq handle | Barcode library PCR, one index per lane |
+| `bRx-P5-SI` | 10x P5 hybrid primer (OL421) | Not used (the protocol takes the SI primer from the 10x kit); listed as an untested in-house substitute |
+
+The barcode columns of this file match `tag_list_OL478_OL765.csv` and
+`well_combinations_NL9_1_1009.csv`: the same 288 sequences in the same order, and each
+barcode in the well the key gives it. So a plate made from the `well` column can be
+demultiplexed with the well key as it is.
 
 ## Requirements
 
