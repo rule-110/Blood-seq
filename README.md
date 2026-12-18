@@ -1,8 +1,21 @@
-# bloodRxiv: whole-blood snRNA-seq and the Pace of Aging
+# bloodRxiv: single-nucleus RNA-seq of archived frozen whole blood
 
-Analysis code for single-nucleus RNA-seq of whole blood from ~800 Dunedin Study
-participants, all sampled at **age 26**. The main question is whether blood transcriptomes
-at 26 predict **PaceOfAgingP45**, the rate of multi-system biomarker change from age 26 to 45.
+Many long-running cohorts stored whole blood decades ago, frozen without cryoprotectant.
+The cells in these tubes are lysed, but their nuclei are not. **bloodRxiv** recovers
+the intact nuclei, labels each sample with its own combination of **three lipid-tagged
+oligonucleotides** (3 of 288), and pools about 100 samples in one 10x library. Each nucleus
+is then traced back to its sample from the labels it carries.
+
+This repository holds the code for the paper, which applies bloodRxiv to blood drawn at
+**age 26** (1998–99) and stored frozen for nearly 25 years, from **813 Dunedin Study
+participants**: 592,071 nuclei from 82 pooled libraries. Because the cohort has been
+followed since, cell states at 26 can be set against later outcomes. The main question here
+is whether blood at 26 predicts **PaceOfAgingP45**, the rate of multi-system biomarker
+change from age 26 to 45.
+
+The code covers each step after sequencing: assigning nuclei to samples
+([`00_demultiplexing/`](00_demultiplexing/README.md)), ambient-RNA removal, latent models,
+and the prediction analyses.
 
 > **No data is included.** The snRNA-seq matrices and phenotypes are covered by the Dunedin
 > Study data-access agreement. See [`docs/DATA.md`](docs/DATA.md) for the files the code
