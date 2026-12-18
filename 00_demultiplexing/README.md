@@ -26,6 +26,7 @@ genotype-based demultiplexing (Vireo). That step is not in this folder yet.
 | `filter_fastq/run_filter.sh` | Compiles the C++ filter if needed and runs it with the paper's settings |
 | `barcodes/tag_list_OL478_OL765.csv` | The 288 MULTI-seq barcode sequences (`sequence,name`), for CITE-seq-Count |
 | `barcodes/well_combinations_NL9_1_1009.csv` | The 3 barcodes in each well: row 1 = A1, row 2 = A2 … row 96 = H12 |
+| `select_cell_barcodes.R` | Optional: makes the cell barcode list of step 1 from a UMI cut-off |
 | `multiseq_triplet_demux.R` | Calls singlets, doublets and wells from the CITE-seq-Count matrix |
 
 Well *n* carries barcodes *n*, *n* + 96 and *n* + 192 of the tag list (A1 = OL478, OL574,
@@ -36,21 +37,49 @@ OL670; H12 = OL573, OL669, OL765).
 - `g++` (C++11) for the filter, or Python 3 + numpy for `filter_fastq.py`
 - [CITE-seq-Count](https://github.com/Hoohm/CITE-seq-Count) (`pip install CITE-seq-Count`)
 - R with the `Matrix` package
-- Cell Ranger output for the matching gene-expression library (its filtered `barcodes.tsv`)
+- Cell Ranger output for the gene-expression library of the same lane (for the cell barcode list)
 
 ## 1. Filter reads to called cells
 
 Keeps the read pairs whose 10x cell barcode (first 16 bases of R1) is within Hamming
-distance 1 of a cell called by Cell Ranger. The barcode is replaced by the matched one,
+distance 1 of a barcode in the cell list below. The barcode is replaced by the matched one,
 and barcodes with two equally close matches are dropped. This removes reads from empty
 droplets and fixes sequencing errors in the cell barcode, so the MULTI-seq counts line up
 with the gene-expression cells.
 
+### Input: the cell barcode list (one per 10x lane)
+
+A plain-text file with the 10x cell barcodes of the nuclei called in the gene-expression
+library of the **same lane**, one per line. The `-1` suffix may be left in (everything
+after `-` is ignored):
+
+```
+AAACCCAAGAAGCTCG-1
+AAACCCAAGATCCAAA-1
+AAACCCAAGATTTGCC-1
+```
+
+Make it from the Cell Ranger output of that lane, either:
+
+- **Cell Ranger's own cell calls**: `zcat outs/filtered_feature_bc_matrix/barcodes.tsv.gz > LIB_cells.txt`
+- **a UMI cut-off**: keep the barcodes with more than a chosen number of UMIs (for example
+  1,000) in the gene-expression matrix:
+
+  ```bash
+  Rscript select_cell_barcodes.R outs/filtered_feature_bc_matrix 1000 LIB_cells.txt
+  ```
+
+The number of lines in this file (`wc -l LIB_cells.txt`) is the `-cells` value for step 2.
+
+### Run
+
 ```bash
-gunzip -k barcodes.tsv.gz      # Cell Ranger filtered_feature_bc_matrix/barcodes.tsv.gz (the "-1" suffix is ignored)
-filter_fastq/run_filter.sh  LIB_R1.fastq LIB_R2.fastq  barcodes.tsv  LIB_filtered_R1.fastq LIB_filtered_R2.fastq
+filter_fastq/run_filter.sh  LIB_R1.fastq LIB_R2.fastq  LIB_cells.txt  LIB_filtered_R1.fastq LIB_filtered_R2.fastq
 gzip LIB_filtered_R1.fastq LIB_filtered_R2.fastq
 ```
+
+`LIB_R1.fastq` / `LIB_R2.fastq` are the MULTI-seq barcode library reads of that lane
+(uncompressed: `gunzip -k` them first).
 
 Arguments of the program itself, in order: R1, R2, barcode list, output R1, output R2,
 distance (paper: `1`), correct barcode (`true`), unique match only (`true`). The C++
@@ -72,7 +101,7 @@ CITE-seq-Count \
 ```
 
 - `-cbf 1 -cbl 16`: 10x cell barcode = R1 bases 1–16; `-umif 17 -umil 28`: 12-base UMI (10x v3 chemistry).
-- `-cells`: the number of cells in the Cell Ranger barcode list (`wc -l barcodes.tsv`),
+- `-cells`: the number of cells in the cell barcode list of step 1 (`wc -l LIB_cells.txt`),
   for example 17,047 for library NL9.1.1608 C1.
 - Output: `LIB.tsv/umi_count/` with `matrix.mtx.gz`, `features.tsv.gz` (`tag1-ATGCAATAGACG`
   … `tag288-…`, `unmapped`) and `barcodes.tsv.gz`.
