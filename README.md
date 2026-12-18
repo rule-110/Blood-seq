@@ -20,6 +20,7 @@ here keeps to that rule.
 
 ```
 raw 10x libraries
+  └─ 00_demultiplexing/       MULTI-seq barcode triplets → donor well per nucleus (singlet / doublet calls)
   └─ 01_ambient_rna/          CellBender ambient-RNA removal, one run per library
       └─ 02_latent_models/    scVI / MRVI training + MRVI differential expression
           ├─ notebooks/       per-trait feature engineering and biomarker discovery
@@ -112,6 +113,9 @@ CV on the dev donors only.
   These outputs are git-ignored.
 
 ## Third-party code
+
+- `00_demultiplexing/filter_fastq/`: read filter written by Jilong (Macosko lab). Barcode
+  counting uses [CITE-seq-Count](https://github.com/Hoohm/CITE-seq-Count), not vendored here.
 
 - sc-ImmuAging clock coefficients: derived from
   [CiiM-Bioinformatics-group/scImmuAging](https://github.com/CiiM-Bioinformatics-group/scImmuAging)
